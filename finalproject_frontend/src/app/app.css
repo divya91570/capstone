@@ -1,0 +1,22 @@
+.dashboard-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1f3c88;
+  margin-bottom: 10px;
+}
+
+hr {
+  border: none;
+  height: 1px;
+  background: #ddd;
+  margin: 20px 0;
+}
+
+.card {
+  padding: 15px;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  text-align: center;
+  min-width: 140px;
+}
