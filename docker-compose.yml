@@ -1,0 +1,116 @@
+version: "3.8"
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+kafka:
+  image: confluentinc/cp-kafka:7.6.0
+  container_name: kafka
+  depends_on:
+    - zookeeper
+  ports:
+    - "9092:9092"
+  environment:
+    KAFKA_BROKER_ID: 1
+    KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+    KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+
+  mongo:
+    image: mongo:6
+    container_name: finalproject-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: ./FinalProject_backend
+    container_name: finalproject-backend
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mongo
+      - kafka
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/finalproject
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+  frontend:
+    build:
+      context: ./finalproject_frontend
+    container_name: finalproject-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+
+# version: "3.8"
+
+# services:
+# zookeeper:
+#     image: confluentinc/cp-zookeeper:7.6.0
+#     container_name: zookeeper
+#     ports:
+#       - "2181:2181"
+#     environment:
+#       ZOOKEEPER_CLIENT_PORT: 2181
+#       ZOOKEEPER_TICK_TIME: 2000
+
+#   kafka:
+#     image: confluentinc/cp-kafka:7.6.0
+#     container_name: kafka
+#     depends_on:
+#       - zookeeper
+#     ports:
+#       - "9092:9092"
+#     environment:
+#       KAFKA_BROKER_ID: 1
+#       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+#       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+#       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+#       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+#   mongo:
+#     image: mongo:6
+#     container_name: finalproject-mongo
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongo_data:/data/db
+
+#   backend:
+#     build:
+#       context: ./FinalProject_backend
+#     container_name: finalproject-backend
+#     ports:
+#       - "8081:8080"
+#     depends_on:
+#       - mongo
+#     environment:
+#       SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/finalproject
+
+#   frontend:
+#     build:
+#       context: ./finalproject_frontend
+#     container_name: finalproject-frontend
+#     ports:
+#       - "3000:80"
+#     depends_on:
+#       - backend
+
+# volumes:
+#   mongo_data:
+
+  
